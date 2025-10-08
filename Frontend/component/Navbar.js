@@ -1,14 +1,23 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 export default function Navbar() {
   const router = useRouter();
   const [isLoggedIn, setIsLoggedIn] = useState(false); // 👈 replace with real auth state
 
+  useEffect(() => {
+    // Check for accessToken in localStorage to determine login state
+    const token = localStorage.getItem('accessToken');
+    setIsLoggedIn(!!token);
+  }, );
   const handleLogout = () => {
     setIsLoggedIn(false); // clear session (replace with auth logic)
-    alert("Logged out!");
+    localStorage.removeItem('accessToken'); // Remove token from localStorage
+    // alert("Logged out successfully!");
+    toast.info("Redirecting to Sign in page...");
     router.push("/Sign_in");
   };
 
@@ -22,21 +31,38 @@ export default function Navbar() {
           onClick={() => router.push("/")}
           className="text-2xl font-bold cursor-pointer hover:text-indigo-400 transition"
         >
-          🚀 StoryTeller
+          Quest-AI
         </div>
 
         {/* Right Side Buttons */}
         <div className="flex gap-4">
+           <button
+                onClick={() => {
+                  toast.info("Redirecting to About page...");
+                  router.push("/About")
+                }}
+                className="text-white bg-gradient-to-br from-purple-600 to-blue-500 hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 font-medium rounded-lg text-lg px-5 py-2.5 text-center me-2 mb-2"
+              >
+                About Us
+              </button>
           {!isLoggedIn ? (
             <>
               <button
-                onClick={() => router.push("/Sign_up")}
+                onClick={() => {
+                  toast.info("Redirecting to Sign up page...");
+                  router.push("/")
+                }}
                 className="text-white bg-gradient-to-br from-purple-600 to-blue-500 hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 font-medium rounded-lg text-lg px-5 py-2.5 text-center me-2 mb-2"
               >
                 Sign Up
               </button>
               <button
-                onClick={() => router.push("/Sign_in")}
+                onClick={() =>
+                  { 
+                    toast.info("Redirecting to Sign in page...");
+                    router.push("/Sign_in")
+                  }
+                  }
                 className="text-white h-auto bg-gradient-to-br from-purple-600 to-blue-500 hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 font-medium rounded-lg text-lg px-5 py-2.5 text-center me-2 mb-2"
               >
                 Sign In
@@ -45,14 +71,18 @@ export default function Navbar() {
           ) : (
             <>
               <button
-                onClick={() => router.push("/create")}
-                className="px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 transition"
+                onClick={() => {
+                  toast.info("Redirecting to Story Creation page...");
+                  router.push("/Story_Form")
+                }
+                }
+                className="text-white bg-gradient-to-br from-purple-600 to-blue-500 hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 font-medium rounded-lg text-lg px-5 py-2.5 text-center me-2 mb-2"
               >
                 Create Story
               </button>
               <button
                 onClick={handleLogout}
-                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 transition"
+                className="text-white bg-gradient-to-br from-purple-600 to-blue-500 hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 font-medium rounded-lg text-lg px-5 py-2.5 text-center me-2 mb-2"
               >
                 Logout
               </button>
@@ -60,6 +90,16 @@ export default function Navbar() {
           )}
         </div>
       </div>
+      {/* Toast notifications */}
+            <ToastContainer
+              position="top-right"
+              autoClose={2500}
+              hideProgressBar={false}
+              closeOnClick
+              pauseOnHover
+              draggable
+              theme="dark"
+            />
     </nav>
   );
 }

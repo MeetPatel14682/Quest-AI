@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/component/Navbar";
+import NavbarWrapper from "@/component/NavbarWrapper"; // 👈 new client wrapper
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -22,8 +23,8 @@ export default function RootLayout({ children }) {
       <body
         className="min-h-screen bg-gradient-to-b from-[#0a0a14] via-[#0b0f1c] to-[#0a0a14] text-white"
       >
-        <Navbar />
-        <div className="pt-20">{children}</div>
+        <NavbarWrapper />
+        <div id="content">{children}</div>
       </body>
     </html>
   );
