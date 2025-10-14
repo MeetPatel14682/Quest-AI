@@ -13,12 +13,45 @@ export default function StoryForm() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log(form);
-    alert("Story submitted!");
-    setForm({ title: "", setting: "", character: "" });
-  };
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  try {
+    // Prepare payload to send to backend
+    const payload = {
+      title: form.title,
+      description: form.setting,
+      character: form.character
+    };
+
+    // Get user token 
+    const token = localStorage.getItem("accessToken");
+
+    // Send POST request to backend
+    const response = await fetch("http://localhost:3000/api/v1/story/create", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}` // ensures backend knows which user
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+      console.log("Story saved:", data.data); // saved story with owner ID
+      alert("Story saved successfully!");
+      setForm({ title: "", setting: "", character: "" }); // reset form
+    } else {
+      alert("Error: " + data.message); // show backend error
+    }
+  } catch (error) {
+    console.error("Request failed:", error);
+    alert("Something went wrong. Please try again.");
+  }
+};
+
 
   return (
     <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-b from-[#0a0a14] via-[#0b0f1c] to-[#0a0a14] text-white overflow-hidden">
